@@ -12,10 +12,10 @@ export type NoteDraft = {
 };
 
 export function describeDraft(
-  draft: string,
+  text: string,
   savedBody: string | null
 ): NoteDraft {
-  const trimmed = draft.trim();
+  const trimmed = text.trim();
   const length = trimmed.length;
   const empty = length === 0;
   const tooLong = length > MAX_NOTE_LENGTH;
