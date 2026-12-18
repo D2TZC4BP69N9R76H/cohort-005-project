@@ -8,8 +8,12 @@ ticket out of a queue.
 
 Read CODING_STANDARDS.md.
 
-- Behaviour goes in a deep module under app/modules/, behind an entry point a
-  test can call, never inline in a loader.
+- Behaviour goes in the deep module that owns its data, behind an entry
+  point a test can call, never inline in a loader. Create a module under
+  app/modules/ only when it will own data or rules, and give it tests.
+- After `npm run test:mutation`, rerun it on just the file you are fixing
+  (`npm run test:mutation -- <file>`), and save the output once rather than
+  rerunning to grep it again.
 - Tests ship in this ticket. End with more passing tests than you started
   with.
 - The review workflow checks you against the ticket's "Done when". Reread it

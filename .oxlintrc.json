@@ -120,6 +120,25 @@
         "typescript/no-explicit-any": "off"
       }
     },
+    // A route's generated types belong to the route. A component that imports
+    // them is tied back to one route: pass it plain props instead.
+    // (In oxlint, not dependency-cruiser: depcruise drops type-only imports.)
+    {
+      "files": ["app/components/**", "app/lib/**", "app/modules/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/+types/**", "./+types/*"],
+                "message": "Only a route imports its own +types. Give this file plain props or its own types."
+              }
+            ]
+          }
+        ]
+      }
+    },
     // Files already over a size limit. Remove each entry once the file is split.
     {
       "files": [
