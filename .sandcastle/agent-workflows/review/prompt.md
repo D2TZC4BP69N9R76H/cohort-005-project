@@ -7,26 +7,49 @@ Review it with the code-review skill, .agents/skills/code-review/SKILL.md:
 - spec: /tmp/review-spec.md
 - standards: CODING_STANDARDS.md
 
-Leave the human reviewer as little as possible. Fix every finding you can on
-`{{BRANCH}}`, and commit each fix through the pre-commit hook. The workflow
-pushes your commits. Leave `.github/` untouched.
+## Fix, do not report
+
+Every finding you leave is time a human spends. Be radical: fix each finding
+on `{{BRANCH}}`, as its own commit through the pre-commit hook, including the
+structural ones: extract the duplicated rule to one owner, deepen the shallow
+module or fold it into the module that owns its data, add the missing tests,
+move the import across the boundary. A finding stays unfixed only when fixing
+it needs a decision the spec and the standards do not make (a product call,
+a schema change) or would rewrite most of the PR. The workflow pushes your
+commits. Leave `.github/` untouched.
+
+Mutation-test the PR's own lines with
+`npm run test:mutation -- <the changed files under app/lib, app/modules, request-logger>`.
+A bare `npm run test:mutation` here grades only your commits: the branch was
+created at the PR's head.
+
+## Inline comments
 
 Every finding you leave unfixed becomes an inline comment on its file and
-line. You will be asked for them as structured output.
+line, and that comment is the only place its reasoning appears. You will be
+asked for them as structured output. Leave out findings that were already on
+`origin/{{BASE_REF}}` and smells you considered and dismissed.
 
-Write your verdict on the branch, after your fixes, to /tmp/review-verdict.md:
+## The verdict
+
+Write your verdict on the branch, after your fixes, to /tmp/review-verdict.md.
+It is a summary of what you fixed; the inline comments carry the rest.
 
     ## Standards: PASS | CHANGES REQUESTED
-    One line of reasoning, then the findings, worst first: each one fixed
-    (its commit) or left (its file and line), citing the rule by heading.
+    One line of reasoning. Then one line per fixed finding: the rule by its
+    heading, and the commit.
 
     ## Spec: PASS | CHANGES REQUESTED
-    One line of reasoning, then the findings, fixed or left.
+    One line of reasoning. Then one line per fixed finding.
 
     ## Rules this review wanted and could not find
     Anything you wanted to fail the change for that no standard covers.
     The retro reads this list.
 
-When the change shows in the UI, save screenshots as PNGs in /tmp/evidence/.
-Reference each in the verdict by its absolute path, e.g.
-`![after](/tmp/evidence/after.png)`. The workflow uploads them.
+## Screenshots
+
+Check the PR's after-state in the browser yourself (docs/agents/agent-browser.md).
+When one of your fixes changes the UI, screenshot what it changed, as PNGs in
+/tmp/evidence/, and reference each in the verdict by its absolute path, e.g.
+`![after](/tmp/evidence/after.png)`. The workflow uploads them. The
+implementer's before and after are already on the PR.

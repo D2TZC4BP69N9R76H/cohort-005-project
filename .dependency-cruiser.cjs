@@ -104,6 +104,14 @@ module.exports = {
         path: ["^app/db/index\\.ts$", "^node_modules/better-sqlite3/"],
       },
     },
+    {
+      name: "server-code-no-components",
+      comment:
+        "Server code computes data; components render it. A .server file that imports a component pulls React UI into the server's data layer. Move the shared piece (a type, a formatter) into app/lib.",
+      severity: "error",
+      from: { path: "\\.server\\.tsx?$" },
+      to: { path: "^app/components/" },
+    },
   ],
   options: {
     doNotFollow: { path: "node_modules" },

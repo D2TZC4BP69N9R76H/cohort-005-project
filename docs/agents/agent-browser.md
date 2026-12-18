@@ -12,6 +12,29 @@ npm install -g agent-browser
 agent-browser install
 ```
 
+The factory workflows have already done this before the agent starts.
+
+## Signing in
+
+The seed is deterministic, so these ids hold on every fresh database:
+
+| Who                    | id  | What they can see                                                     |
+| ---------------------- | --- | --------------------------------------------------------------------- |
+| Emma Wilson, student   | 5   | Enrolled in `introduction-to-typescript` (lessons 1–3 are module one) |
+| Sarah Chen, instructor | 2   | Teaches `introduction-to-typescript`                                  |
+| Alex Rivera, admin     | 1   | Everything                                                            |
+
+Sign in by posting to the DevUI's own endpoint from the page:
+
+```bash
+agent-browser open http://localhost:5173/
+agent-browser eval "fetch('/api/switch-user',{method:'POST',body:new URLSearchParams({userId:'5'})}).then(r=>r.status)"
+agent-browser open http://localhost:5173/courses/introduction-to-typescript/lessons/3
+```
+
+Anything you save while checking (a note, a comment) lands in `data.db`.
+Delete it before you commit.
+
 ## Asking your own question
 
 Start the app with `npm run dev` first. The examples below use

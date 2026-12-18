@@ -20,6 +20,12 @@ a type and you do not check it again. Coerce numbers through the schema, not
 `Number()`: `Number("")` is `0`, and an empty `lessonId` once opened lesson 0
 for every learner.
 
+The client checks a draft with the same rule the server parses it with: one
+schema or one normalization function, exported by the module that owns the
+data, imported by both. Two copies of "trim, then 1 to 2000 characters" drift
+apart, and the Save button and the server start disagreeing (a draft that
+trimmed to the saved note showed "Unsaved changes" forever).
+
 ## Check permission in the action, not only the loader
 
 A loader guard does not protect an action. They are separate requests. For a
@@ -36,6 +42,13 @@ covering what the page shows. `npm run lint:boundaries` enforces this for the
 instructor analytics route only; apply it to every other module by hand. See
 [app/modules/README.md](./app/modules/README.md).
 
+## A module owns its data
+
+A new module under `app/modules/` owns the data and the rules of its feature,
+not one helper beside them. If the feature's data lives in `app/lib/` or
+another module, add the behaviour there. An `index.ts` that only forwards to
+one pure function in `lib/` is a shallow module: fold it into the owner.
+
 ## Arrange tests through the module under test
 
 Test setup calls the module's own functions. When the function you need does
@@ -44,7 +57,12 @@ change to how the module stores its data leaves its tests alone.
 
 ## Keep files under 5000 tokens
 
-Keep every file under 5000 tokens.
+Keep every file under 5000 tokens. The pre-commit hook enforces it for every
+file a commit touches, so a ticket that edits a larger file has to split it.
+
+A split the token check forced is in scope for any ticket. Do not flag it as
+scope creep. Confirm that it changed no behaviour: the move goes in its own
+commit, before the change, so the diff of the move is the move alone.
 
 ## Wrap related writes in a transaction
 
@@ -87,6 +105,13 @@ midnight until we did this.
 Anything the browser can read is public. A secret is read only in a
 `.server` file.
 
+## Key a controlled field by the entity it edits
+
+A component that copies a prop into `useState` keeps that state when React
+reuses it for a different row. Render it with `key={entity.id}`, so moving
+from lesson A to lesson B remounts the editor instead of saving A's draft as
+B's note.
+
 ## Do not put a side effect in the render path
 
 Rendering is for working out what the output is, not for doing something.
@@ -110,6 +135,15 @@ const count = items.length;
 ## A comment explains why
 
 Name and extract until a comment is unnecessary. A comment earns its place
-only for a _why_ the code cannot express: a constraint, a decision, a link to
-the ADR behind it. A comment that restates _what_ the code does goes stale the
-first time the code changes.
+only for a _why_ the code cannot express: a technical constraint, or a link
+to the ADR behind it. A comment that restates _what_ the code does goes stale
+the first time the code changes.
+
+## Product decisions live in ADRs, not comments
+
+A comment that records a product decision ("notes sit under the video so a
+student can write while they watch") is the decision's only record, and it
+goes stale or vanishes with the line it sits on. Record it as an ADR in
+`docs/adr/` and delete the comment. A PR that removes or reverses such a
+comment names the decision in its description, and turns it into an ADR if
+the decision still stands.

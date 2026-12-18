@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import * as fs from "node:fs";
 import * as path from "node:path";
 import * as sandcastle from "@ai-hero/sandcastle";
 import { noSandbox } from "@ai-hero/sandcastle/sandboxes/no-sandbox";
@@ -35,11 +36,22 @@ const git = (...args: string[]): string =>
 // The diff after the agent's commits: the comments land on that.
 const hunks = diffLines(git("diff", `origin/${BASE_REF}...HEAD`));
 const { comments: found }: z.infer<typeof reviewSchema> = result.output;
-const comments = found.filter(({ path: file, line }) => {
-  if (hunks.get(file)?.has(line)) return true;
-  console.error(`Dropping the comment on ${file}:${line}: not in the diff.`);
-  return false;
-});
+const comments = found.filter(({ path: file, line }) =>
+  hunks.get(file)?.has(line)
+);
+
+// The verdict lists only what was fixed, so a comment GitHub would reject
+// must land in the verdict instead, or the finding is lost.
+const dropped = found.filter((comment) => !comments.includes(comment));
+if (dropped.length > 0) {
+  const section = dropped
+    .map(({ path: file, line, body }) => `- \`${file}:${line}\`: ${body}`)
+    .join("\n");
+  fs.appendFileSync(
+    "/tmp/review-verdict.md",
+    `\n\n## Findings outside the diff\n\n${section}\n`
+  );
+}
 
 // The request body for POST /repos/{owner}/{repo}/pulls/{n}/reviews.
 writeJson("review-comments.json", {
