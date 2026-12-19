@@ -12,7 +12,7 @@ import {
 
 export type Db = BetterSQLite3Database<typeof schema>;
 
-export const NEWEST_COURSE_LIMIT = 3;
+const NEWEST_COURSE_LIMIT = 3;
 
 export type LandingCourse = {
   id: number;
