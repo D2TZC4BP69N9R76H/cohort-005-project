@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { Button } from "~/components/ui/button";
 
-const insideEveryCourse = [
+const howYouLearn = [
   {
     icon: PlayCircle,
     title: "Short video lessons",
@@ -16,8 +16,8 @@ const insideEveryCourse = [
   },
   {
     icon: ListChecks,
-    title: "Quizzes",
-    detail: "Check you understood a module before moving on.",
+    title: "Quizzes on key lessons",
+    detail: "Check you understood a lesson before moving on.",
   },
   {
     icon: CircleCheck,
@@ -27,7 +27,7 @@ const insideEveryCourse = [
   {
     icon: Bookmark,
     title: "Notes and bookmarks",
-    detail: "Keep your own notes beside every lesson.",
+    detail: "Keep your own notes and bookmark lessons to come back to.",
   },
 ];
 
@@ -74,7 +74,7 @@ export function Hero({
         <CatalogSize courseCount={courseCount} categoryCount={categoryCount} />
       </div>
 
-      <InsideEveryCourse />
+      <HowYouLearn />
     </section>
   );
 }
@@ -100,14 +100,14 @@ function CatalogSize({
   );
 }
 
-function InsideEveryCourse() {
+function HowYouLearn() {
   return (
     <div className="rounded-2xl border border-border bg-muted/50 p-8">
       <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-        Inside every course
+        How you learn here
       </h2>
       <ul className="mt-6 space-y-6">
-        {insideEveryCourse.map(({ icon: Icon, title, detail }) => (
+        {howYouLearn.map(({ icon: Icon, title, detail }) => (
           <li key={title} className="flex gap-4">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
               <Icon className="size-5 text-primary" />
