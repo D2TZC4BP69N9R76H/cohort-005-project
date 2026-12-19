@@ -4,7 +4,7 @@ import {
 } from "~/modules/permissions/course-permissions.server";
 import { renderComment } from "~/lib/comment-markdown.server";
 import { markdown, type Markdown } from "~/lib/text";
-import { type RenderedComment } from "~/components/comment-thread";
+import { type RenderedComment } from "~/lib/comments";
 import { db } from "~/db";
 import {
   categories,
